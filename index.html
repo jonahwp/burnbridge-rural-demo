@@ -1,0 +1,2586 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BurnBridge Rural Prototype</title>
+  <style>
+    :root {
+      --bg: #eef2f3;
+      --ink: #182023;
+      --muted: #627174;
+      --line: #d7e0e2;
+      --panel: #ffffff;
+      --panel-2: #f7faf9;
+      --blue: #2768b2;
+      --teal: #15766c;
+      --green: #0f7a45;
+      --amber: #a86708;
+      --red: #b8332b;
+      --red-soft: #fff0ee;
+      --amber-soft: #fff6e5;
+      --green-soft: #eaf8ef;
+      --blue-soft: #eaf2fb;
+      --shadow: 0 24px 70px rgba(27, 42, 48, 0.18);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(21, 118, 108, 0.14), transparent 34%),
+        linear-gradient(315deg, rgba(39, 104, 178, 0.16), transparent 38%),
+        var(--bg);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .page {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 24px auto;
+      display: grid;
+      grid-template-columns: minmax(300px, 390px) minmax(320px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .phone {
+      width: 390px;
+      max-width: 100%;
+      min-height: 844px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 10px solid #11191c;
+      border-radius: 36px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: sticky;
+      top: 24px;
+    }
+
+    .statusbar {
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      color: #11191c;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fbfdfc;
+    }
+
+    .speaker {
+      width: 70px;
+      height: 6px;
+      border-radius: 99px;
+      background: #11191c;
+      opacity: 0.9;
+    }
+
+    .appbar {
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfdfc;
+    }
+
+    .appbar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .case-chip {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 5px;
+      margin-top: 12px;
+    }
+
+    .progress button {
+      min-width: 0;
+      height: 8px;
+      border: 0;
+      border-radius: 99px;
+      background: #dbe4e6;
+      padding: 0;
+    }
+
+    .progress button.active {
+      background: var(--teal);
+    }
+
+    .progress button.done {
+      background: #7ebcb4;
+    }
+
+    main {
+      min-height: 689px;
+      background: var(--panel);
+    }
+
+    .screen {
+      display: none;
+      min-height: 689px;
+      padding: 16px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .screen-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .screen-title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .screen-kicker {
+      color: var(--muted);
+      margin: 4px 0 0;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .screen-index {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      border-radius: 8px;
+      color: var(--teal);
+      background: #e8f5f2;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      color: #354448;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--ink);
+      background: #fff;
+      outline: 0;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(39, 104, 178, 0.14);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .segmented.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .choice,
+    .check-row,
+    .photo-slot,
+    .region-row {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+    }
+
+    .choice {
+      min-height: 44px;
+      padding: 10px 8px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .choice.selected {
+      color: #fff;
+      border-color: var(--teal);
+      background: var(--teal);
+    }
+
+    .check-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .check-row {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 8px;
+      align-items: start;
+      padding: 10px;
+      min-height: 44px;
+    }
+
+    .check-row input {
+      width: 18px;
+      height: 18px;
+      min-height: 0;
+      margin: 1px 0 0;
+      accent-color: var(--teal);
+    }
+
+    .check-row span {
+      font-size: 13px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .check-row em {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .hint {
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      color: #415055;
+      background: #f0f5f6;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .mechanism-panel {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mechanism-panel h3 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .callout {
+      margin: 12px 0;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+    }
+
+    .callout strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .callout p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .callout.green {
+      border-color: #b9ddc7;
+      background: var(--green-soft);
+    }
+
+    .callout.amber {
+      border-color: #edd39d;
+      background: var(--amber-soft);
+    }
+
+    .callout.red {
+      border-color: #efbbb7;
+      background: var(--red-soft);
+    }
+
+    .callout.blue {
+      border-color: #c5d8ef;
+      background: var(--blue-soft);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .metric {
+      min-height: 66px;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 18px;
+      line-height: 1.05;
+    }
+
+    .photo-grid {
+      display: grid;
+      gap: 9px;
+    }
+
+    .photo-slot {
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      min-height: 76px;
+      padding: 9px;
+    }
+
+    .photo-preview {
+      width: 56px;
+      height: 56px;
+      border: 1px dashed #9eb0b4;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(184, 51, 43, 0.14), transparent 45%),
+        linear-gradient(315deg, rgba(21, 118, 108, 0.14), transparent 48%),
+        #fff;
+      position: relative;
+    }
+
+    .photo-preview.accepted::after {
+      content: "";
+      position: absolute;
+      inset: 11px 15px;
+      border-right: 4px solid var(--green);
+      border-bottom: 4px solid var(--green);
+      transform: rotate(45deg);
+    }
+
+    .photo-slot h3 {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .photo-slot p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--teal);
+      background: #fff;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .body-map-wrap {
+      display: grid;
+      grid-template-columns: 132px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .body-map {
+      position: sticky;
+      top: 12px;
+      min-height: 336px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f7faf9;
+      padding: 12px 7px;
+    }
+
+    .body-figure {
+      position: relative;
+      width: 112px;
+      height: 304px;
+      margin: 0 auto;
+    }
+
+    .body-part {
+      position: absolute;
+      border: 1px solid #9db1b5;
+      background: #dfe8ea;
+      color: #273236;
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .body-part.selected {
+      background: #ffb39e;
+      border-color: var(--red);
+    }
+
+    .head {
+      left: 39px;
+      top: 0;
+      width: 34px;
+      height: 40px;
+      border-radius: 18px 18px 14px 14px;
+    }
+
+    .torso {
+      left: 28px;
+      top: 46px;
+      width: 56px;
+      height: 92px;
+      border-radius: 18px 18px 10px 10px;
+    }
+
+    .left-arm,
+    .right-arm {
+      top: 52px;
+      width: 24px;
+      height: 110px;
+      border-radius: 14px;
+    }
+
+    .left-arm {
+      left: 0;
+      transform: rotate(8deg);
+    }
+
+    .right-arm {
+      right: 0;
+      transform: rotate(-8deg);
+    }
+
+    .left-leg,
+    .right-leg {
+      top: 143px;
+      width: 28px;
+      height: 150px;
+      border-radius: 14px;
+    }
+
+    .left-leg {
+      left: 28px;
+    }
+
+    .right-leg {
+      right: 28px;
+    }
+
+    .perineum {
+      left: 51px;
+      top: 136px;
+      width: 10px;
+      height: 10px;
+      border-radius: 99px;
+      font-size: 0;
+    }
+
+    .region-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .method-note {
+      margin: 10px 0;
+    }
+
+    .region-row {
+      display: grid;
+      grid-template-columns: 1fr 48px;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+    }
+
+    .region-row output {
+      display: grid;
+      place-items: center;
+      min-height: 32px;
+      border-radius: 8px;
+      color: var(--red);
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .region-row strong {
+      display: block;
+      font-size: 12px;
+    }
+
+    .region-row span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .region-range {
+      grid-column: 1 / -1;
+      width: 100%;
+      padding: 0;
+      min-height: 30px;
+      accent-color: var(--red);
+    }
+
+    .tbsa-controls {
+      margin-top: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    .range-line {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      min-height: 32px;
+      accent-color: var(--teal);
+    }
+
+    .depth-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .region-depth-summary {
+      display: grid;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .depth-entry {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px;
+      background: #fff;
+    }
+
+    .depth-entry strong {
+      display: block;
+      font-size: 12px;
+    }
+
+    .depth-entry span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .referral-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .center-list {
+      display: grid;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .center-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .center-card strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .center-card span,
+    .center-card a {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .center-card a {
+      color: var(--blue);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .trigger {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #efbbb7;
+      color: #69201b;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .trigger.consult {
+      border-color: #edd39d;
+      color: #68430b;
+      background: #fffaf0;
+    }
+
+    .trigger.consult::before {
+      content: "i";
+      background: var(--amber);
+    }
+
+    .trigger::before {
+      content: "!";
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 99px;
+      color: #fff;
+      background: var(--red);
+      font-weight: 900;
+    }
+
+    .tracker-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .management-guidance {
+      display: grid;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .consult-note {
+      min-height: 360px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfdfc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .btn {
+      min-height: 44px;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #fff;
+      background: var(--teal);
+      font-weight: 800;
+    }
+
+    .btn.secondary {
+      color: var(--teal);
+      background: #e8f5f2;
+    }
+
+    .btn.warning {
+      background: var(--red);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    #save-depth {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .workbench {
+      display: grid;
+      gap: 16px;
+    }
+
+    .desktop-panel {
+      border: 1px solid rgba(24, 32, 35, 0.08);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 16px 50px rgba(27, 42, 48, 0.08);
+      overflow: hidden;
+    }
+
+    .desktop-panel header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(251, 253, 252, 0.88);
+    }
+
+    .desktop-panel h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    .desktop-panel .body {
+      padding: 14px 16px;
+    }
+
+    .flow-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .flow-item {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .flow-item button {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      color: #fff;
+      background: #9eb0b4;
+      font-weight: 900;
+    }
+
+    .flow-item.active button {
+      background: var(--teal);
+    }
+
+    .flow-item strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .flow-item span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .desktop-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .logic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .logic-tile {
+      min-height: 96px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .logic-tile span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .logic-tile strong {
+      display: block;
+      margin-top: 7px;
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .logic-tile p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 900px) {
+      .page {
+        width: min(430px, calc(100vw - 20px));
+        grid-template-columns: 1fr;
+        margin: 10px auto;
+      }
+
+      .phone {
+        position: static;
+        min-height: 812px;
+      }
+
+      .workbench {
+        order: -1;
+      }
+
+      .logic-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .phone {
+        width: 100%;
+        border-width: 6px;
+        border-radius: 28px;
+      }
+
+      .screen {
+        padding: 14px;
+      }
+
+      .body-map-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .body-map {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="phone" aria-label="BurnBridge Rural iPhone prototype">
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="speaker" aria-hidden="true"></div>
+        <span>5G</span>
+      </div>
+
+      <header class="appbar">
+        <div class="appbar-top">
+          <div class="brand">
+            <div class="mark" aria-hidden="true">B</div>
+            <div>
+              <h1>BurnBridge Rural</h1>
+              <p>Clinician burn assessment support</p>
+            </div>
+          </div>
+          <div class="case-chip" id="case-chip">New case</div>
+        </div>
+        <nav class="progress" id="progress" aria-label="Prototype step navigation"></nav>
+      </header>
+
+      <main>
+        <section class="screen active" data-screen="0">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">Start case</h2>
+              <p class="screen-kicker">Create the minimum safe case profile before burn-specific questions.</p>
+            </div>
+            <div class="screen-index">1/9</div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="age">Age</label>
+              <input id="age" type="number" min="0" value="42">
+            </div>
+            <div class="field">
+              <label for="weight">Weight kg</label>
+              <input id="weight" type="number" min="1" value="82">
+            </div>
+            <div class="field">
+              <label for="sex">Sex</label>
+              <select id="sex">
+                <option>female</option>
+                <option selected>male</option>
+                <option>intersex</option>
+                <option>unknown</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="burn-time">Burn time</label>
+              <input id="burn-time" type="time" value="14:10">
+            </div>
+            <div class="field">
+              <label for="arrival-time">Arrival time</label>
+              <input id="arrival-time" type="time" value="14:55">
+            </div>
+            <div class="field full">
+              <label for="patient-id">Patient ID / MRN</label>
+              <input id="patient-id" value="BBR-0001">
+            </div>
+            <div class="field full">
+              <label for="site">Rural site</label>
+              <input id="site" value="North County ED">
+            </div>
+            <div class="field full">
+              <label for="site-location">Site city / region</label>
+              <input id="site-location" value="Sudbury, ON">
+            </div>
+            <div class="field">
+              <label for="burn-center-time">Burn center ETA</label>
+              <select id="burn-center-time">
+                <option>&lt; 1 hr</option>
+                <option selected>1-3 hr</option>
+                <option>3-6 hr</option>
+                <option>&gt; 6 hr</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="clinician-role">Clinician role</label>
+              <select id="clinician-role">
+                <option selected>ED physician</option>
+                <option>Nurse practitioner</option>
+                <option>Family physician</option>
+                <option>Paramedic</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="callout blue">
+            <strong>Comorbidities relevant to referral</strong>
+            <p>These are carried into the guideline logic because significant comorbidities can lower the threshold for burn-center involvement.</p>
+          </div>
+
+          <div class="check-list">
+            <label class="check-row"><input type="checkbox" id="comorbidity-diabetes"><span>Diabetes, vascular disease, or impaired wound healing risk</span></label>
+            <label class="check-row"><input type="checkbox" id="comorbidity-cardio"><span>Significant cardiac, pulmonary, renal, or frailty concern</span></label>
+            <label class="check-row"><input type="checkbox" id="comorbidity-immuno"><span>Immunosuppression or high infection-risk condition</span></label>
+            <label class="check-row" id="pregnancy-comorbidity-row"><input type="checkbox" id="comorbidity-pregnancy"><span>Pregnancy or pregnancy possible</span></label>
+          </div>
+
+          <div class="hint">Prototype note: values are prefilled so you can tap through quickly. Change them to see referral and consult logic update.</div>
+
+          <div class="actions">
+            <button class="btn secondary" disabled>Back</button>
+            <button class="btn" data-next>Begin assessment</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="1">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">Burn mechanism</h2>
+              <p class="screen-kicker">Mechanism-specific risks can trigger early specialist input.</p>
+            </div>
+            <div class="screen-index">2/9</div>
+          </div>
+
+          <label>Primary mechanism</label>
+          <div class="segmented three" id="mechanism-choices">
+            <button class="choice selected" data-mechanism="flame">Flame</button>
+            <button class="choice" data-mechanism="scald">Scald</button>
+            <button class="choice" data-mechanism="contact">Contact</button>
+            <button class="choice" data-mechanism="chemical">Chemical</button>
+            <button class="choice" data-mechanism="electrical">Electrical</button>
+            <button class="choice" data-mechanism="mixed">Mixed</button>
+          </div>
+
+          <div class="hint">The selected mechanism now controls the follow-up questions below. Electrical questions will not appear for a scald, and chemical questions will not appear for a flame burn.</div>
+
+          <div id="mechanism-panels">
+            <div class="mechanism-panel" data-panel="flame">
+              <h3>Flame-specific details</h3>
+              <label class="check-row"><input type="checkbox" id="flame-enclosed"><span>Enclosed-space fire</span></label>
+              <label class="check-row"><input type="checkbox" id="flame-smoke"><span>Smoke exposure</span></label>
+              <label class="check-row"><input type="checkbox" id="flame-explosion"><span>Explosion, flash, or associated trauma</span></label>
+              <label class="check-row"><input type="checkbox" id="flame-clothing"><span>Clothing ignition or prolonged flame contact</span></label>
+            </div>
+
+            <div class="mechanism-panel hidden" data-panel="scald">
+              <h3>Scald-specific details</h3>
+              <label class="check-row"><input type="checkbox" id="scald-immersion"><span>Immersion pattern or stocking/glove distribution</span></label>
+              <label class="check-row"><input type="checkbox" id="scald-nai"><span>Concern for non-accidental injury</span></label>
+              <label class="check-row"><input type="checkbox" id="scald-delayed"><span>Cooling delayed or burn continued after exposure</span></label>
+            </div>
+
+            <div class="mechanism-panel hidden" data-panel="contact">
+              <h3>Contact-specific details</h3>
+              <label class="check-row"><input type="checkbox" id="contact-prolonged"><span>Prolonged contact, impaired mobility, or entrapment</span></label>
+              <label class="check-row"><input type="checkbox" id="contact-workplace"><span>Workplace or machinery-related injury</span></label>
+              <label class="check-row"><input type="checkbox" id="contact-delayed"><span>Cooling delayed or depth may evolve</span></label>
+            </div>
+
+            <div class="mechanism-panel hidden" data-panel="chemical">
+              <h3>Chemical-specific details</h3>
+              <label class="check-row"><input type="checkbox" id="chemical-present"><span>Chemical may still be present</span></label>
+              <label class="check-row"><input type="checkbox" id="chemical-eye"><span>Eye, face, or mucosal exposure</span></label>
+              <label class="check-row"><input type="checkbox" id="chemical-decon"><span>Decontamination not yet complete</span></label>
+            </div>
+
+            <div class="mechanism-panel hidden" data-panel="electrical">
+              <h3>Electrical-specific details</h3>
+              <label class="check-row"><input type="checkbox" id="high-voltage"><span>High voltage or voltage unknown</span></label>
+              <label class="check-row"><input type="checkbox" id="electrical-loc"><span>Loss of consciousness, fall, or associated trauma</span></label>
+              <label class="check-row"><input type="checkbox" id="electrical-chest"><span>Chest pain, arrhythmia concern, or abnormal ECG</span></label>
+              <label class="check-row"><input type="checkbox" id="electrical-entry"><span>Entry/exit wounds suspected</span></label>
+            </div>
+
+            <div class="mechanism-panel hidden" data-panel="mixed">
+              <h3>Mixed or unclear details</h3>
+              <label class="check-row"><input type="checkbox" id="mixed-trauma"><span>Associated trauma or explosion history</span></label>
+              <label class="check-row"><input type="checkbox" id="mixed-unknown"><span>Mechanism uncertain after initial history</span></label>
+              <label class="check-row"><input type="checkbox" id="mixed-unsafe-decon"><span>Possible chemical/electrical component not excluded</span></label>
+            </div>
+          </div>
+
+          <div id="mechanism-callout" class="callout amber"></div>
+
+          <div class="actions">
+            <button class="btn secondary" data-prev>Back</button>
+            <button class="btn" data-next>Guided photos</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="4">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">Risk check</h2>
+              <p class="screen-kicker">Airway, circulation, pain, and safety issues are checked after mapping; pediatric and critical-location flags are derived.</p>
+            </div>
+            <div class="screen-index">5/9</div>
+          </div>
+
+          <div id="derived-risk-callout" class="callout blue"></div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="hr">HR</label>
+              <input id="hr" type="number" min="0" placeholder="beats/min">
+            </div>
+            <div class="field">
+              <label for="sbp">SBP</label>
+              <input id="sbp" type="number" min="0" placeholder="mmHg">
+            </div>
+            <div class="field">
+              <label for="rr">RR</label>
+              <input id="rr" type="number" min="0" placeholder="breaths/min">
+            </div>
+            <div class="field">
+              <label for="spo2">SpO2</label>
+              <input id="spo2" type="number" min="0" max="100" placeholder="%">
+            </div>
+            <div class="field">
+              <label for="temp">Temp</label>
+              <input id="temp" type="number" step="0.1" placeholder="C">
+            </div>
+            <div class="field">
+              <label for="gcs">GCS / AVPU</label>
+              <input id="gcs" placeholder="15 or Alert">
+            </div>
+          </div>
+
+          <div class="callout blue">
+            <strong>Airway assessment</strong>
+            <p>Use this for suspected inhalation injury and early airway planning. The app distinguishes potential signs from airway-threatening signs.</p>
+          </div>
+
+          <div class="check-list" id="danger-list">
+            <label class="check-row"><input type="checkbox" id="airway"><span>Airway concern or voice change</span></label>
+            <label class="check-row"><input type="checkbox" id="hoarseness"><span>Hoarseness or changing voice</span></label>
+            <label class="check-row"><input type="checkbox" id="stridor"><span>Stridor or upper-airway noise</span></label>
+            <label class="check-row"><input type="checkbox" id="oropharyngeal"><span>Oropharyngeal edema, blisters, or burns</span></label>
+            <label class="check-row"><input type="checkbox" id="accessory"><span>Accessory muscle use, retractions, or respiratory distress</span></label>
+            <label class="check-row"><input type="checkbox" id="hypoventilation"><span>Hypoventilation or deteriorating mental status</span></label>
+            <label class="check-row"><input type="checkbox" id="singed-hair"><span>Singed facial/nasal hair</span></label>
+            <label class="check-row"><input type="checkbox" id="soot"><span>Soot in mouth or nose</span></label>
+            <label class="check-row"><input type="checkbox" id="dyspnea"><span>Dyspnea or oxygen requirement</span></label>
+            <label class="check-row"><input type="checkbox" id="circ-limb"><span>Circumferential limb burn</span></label>
+            <label class="check-row"><input type="checkbox" id="circ-chest"><span>Circumferential chest or torso burn</span></label>
+            <label class="check-row"><input type="checkbox" id="pain"><span>Poorly controlled pain despite initial analgesia</span></label>
+            <label class="check-row"><input type="checkbox" id="nai"><span>Concern for non-accidental injury</span></label>
+          </div>
+
+          <div id="danger-callout" class="callout red"></div>
+
+          <div class="actions">
+            <button class="btn secondary" data-prev>Back</button>
+            <button class="btn" data-next>Depth features</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="2">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">Guided photos</h2>
+              <p class="screen-kicker">Photos are for documentation and consult review in MVP v0.1.</p>
+            </div>
+            <div class="screen-index">3/9</div>
+          </div>
+
+          <div class="photo-grid" id="photo-grid"></div>
+
+          <div class="callout blue">
+            <strong>Does this screen use AI?</strong>
+            <p>In MVP v0.1, no AI interprets the wound. The screen is AI-ready: it captures focus, lighting, distance, glare, full-wound visibility, and scale metadata so a validated segmentation model can be added later.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn secondary" data-prev>Back</button>
+            <button class="btn" data-next>Estimate TBSA</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="3">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">Body map / TBSA</h2>
+              <p class="screen-kicker">Tap regions and adjust percent affected. Superficial erythema is excluded.</p>
+            </div>
+            <div class="screen-index">4/9</div>
+          </div>
+
+          <div class="summary-strip">
+            <div class="metric">
+              <span>Mapped</span>
+              <strong id="tbsa-value">0%</strong>
+            </div>
+            <div class="metric">
+              <span>Method</span>
+              <strong id="tbsa-method-label">Nines</strong>
+            </div>
+            <div class="metric">
+              <span>Confidence</span>
+              <strong id="tbsa-confidence-label">Med</strong>
+            </div>
+          </div>
+          <div id="tbsa-method-note" class="callout blue method-note"></div>
+
+          <div class="hint">The app automatically uses the adult Rule of Nines for adults and the pediatric map for pediatric patients based on age/weight entered on Screen 1.</div>
+
+          <div class="body-map-wrap">
+            <div class="body-map">
+              <div class="body-figure" id="body-figure" aria-label="Clickable body map">
+                <button class="body-part head" data-region="head" aria-label="Head">H</button>
+                <button class="body-part torso" data-region="torso" aria-label="Torso">T</button>
+                <button class="body-part left-arm selected" data-region="leftArm" aria-label="Left arm">L</button>
+                <button class="body-part right-arm" data-region="rightArm" aria-label="Right arm">R</button>
+                <button class="body-part left-leg" data-region="leftLeg" aria-label="Left leg">L</button>
+                <button class="body-part right-leg" data-region="rightLeg" aria-label="Right leg">R</button>
+                <button class="body-part perineum" data-region="perineum" aria-label="Perineum"></button>
+              </div>
+            </div>
+            <div class="region-list" id="region-list"></div>
+          </div>
+
+          <div class="tbsa-controls">
+            <div class="range-line">
+              <label for="superficial">Superficial erythema excluded</label>
+              <span id="superficial-label">2%</span>
+            </div>
+            <input id="superficial" type="range" min="0" max="100" value="2">
+          </div>
+
+          <div class="callout blue">
+            <strong>Critical-area detail</strong>
+            <p>These locations affect referral only when burn depth, TBSA, pain, mechanism, or local capability makes specialist input warranted.</p>
+          </div>
+          <div class="check-list">
+            <label class="check-row"><input type="checkbox" id="critical-hand"><span>Hand involved</span></label>
+            <label class="check-row"><input type="checkbox" id="critical-foot"><span>Foot involved</span></label>
+            <label class="check-row"><input type="checkbox" id="critical-joint"><span>Major joint involved</span></label>
+          </div>
+
+          <div id="tbsa-callout" class="callout amber"></div>
+
+          <div class="actions">
+            <button class="btn secondary" data-prev>Back</button>
+            <button class="btn" data-next>Risk check</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="5">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">Depth features</h2>
+              <p class="screen-kicker">Depth can vary across the same burn, so features are captured by region.</p>
+            </div>
+            <div class="screen-index">6/9</div>
+          </div>
+
+          <div class="field">
+            <label for="depth-region">Region being assessed</label>
+            <select id="depth-region"></select>
+          </div>
+
+          <div class="hint">Select a burned region, enter the observed features for that region, then save it. The referral logic uses the most concerning saved or current region.</div>
+
+          <div class="depth-grid">
+            <div class="field">
+              <label for="color">Dominant color</label>
+              <select id="color">
+                <option selected>pink/red</option>
+                <option>pale</option>
+                <option>mottled</option>
+                <option>white</option>
+                <option>brown/black</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="surface">Surface</label>
+              <select id="surface">
+                <option selected>moist</option>
+                <option>dry</option>
+                <option>leathery</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="blanching">Blanching</label>
+              <select id="blanching">
+                <option selected>brisk</option>
+                <option>delayed</option>
+                <option>absent</option>
+                <option>not assessed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pain-level">Pain</label>
+              <select id="pain-level">
+                <option selected>severe</option>
+                <option>moderate</option>
+                <option>mild</option>
+                <option>absent</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sensation">Sensation / pinprick</label>
+              <select id="sensation">
+                <option selected>intact</option>
+                <option>reduced</option>
+                <option>absent</option>
+                <option>not assessed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="blisters">Blisters</label>
+              <select id="blisters">
+                <option selected>yes</option>
+                <option>no</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn secondary" id="save-depth" type="button">Save features for selected region</button>
+          <div class="region-depth-summary" id="depth-summary"></div>
+
+          <div id="depth-callout" class="callout amber"></div>
+
+          <div class="actions">
+            <button class="btn secondary" data-prev>Back</button>
+            <button class="btn" data-next>Referral</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="6">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">Referral recommendation</h2>
+              <p class="screen-kicker">Each recommendation shows the reason so clinicians can sanity-check it.</p>
+            </div>
+            <div class="screen-index">7/9</div>
+          </div>
+
+          <div id="referral-callout" class="callout red"></div>
+          <div class="referral-list" id="referral-list"></div>
+
+          <div class="callout blue">
+            <strong>Nearest burn centers</strong>
+            <p>Prototype lookup uses the site city/region from Screen 1 and a small sample directory. Production should use a verified burn-center directory plus geocoding.</p>
+          </div>
+          <div class="center-list" id="burn-center-list"></div>
+
+          <div class="field">
+            <label for="override">Clinician override / local context</label>
+            <textarea id="override" placeholder="Optional: document burn-center response, transport issue, or reason for local care."></textarea>
+          </div>
+
+          <div class="actions">
+            <button class="btn secondary" data-prev>Back</button>
+            <button class="btn" data-next>Management</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="7">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">Initial management tracker</h2>
+              <p class="screen-kicker">Checklist items now change based on mechanism, TBSA, danger flags, and referral level.</p>
+            </div>
+            <div class="screen-index">8/9</div>
+          </div>
+
+          <div class="management-guidance" id="management-guidance"></div>
+          <div class="tracker-grid" id="tracker-list"></div>
+
+          <div id="management-callout" class="callout amber"></div>
+
+          <div class="actions">
+            <button class="btn secondary" data-prev>Back</button>
+            <button class="btn" data-next>Consult packet</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="8">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">Consult packet</h2>
+              <p class="screen-kicker">SBAR summary generated from structured data, ready for burn-center call.</p>
+            </div>
+            <div class="screen-index">9/9</div>
+          </div>
+
+          <div class="field">
+            <label for="consult-addendum">Additional consult text</label>
+            <textarea id="consult-addendum" placeholder="Add free text for the burn center: vitals trend, local limitations, transport issues, specialist question, or clinician concern."></textarea>
+          </div>
+
+          <div class="consult-note" id="consult-note"></div>
+
+          <div class="actions">
+            <button class="btn secondary" data-prev>Back</button>
+            <button class="btn" id="copy-note">Copy summary</button>
+            <button class="btn secondary" id="reset-case">Reset demo</button>
+            <button class="btn warning" id="specialist-response">Add response</button>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <aside class="workbench" aria-label="Prototype notes">
+      <section class="desktop-panel">
+        <header>
+          <h2>Clickable Flow</h2>
+          <span class="case-chip" id="desktop-step">Step 1</span>
+        </header>
+        <div class="body">
+          <div class="flow-list" id="flow-list"></div>
+        </div>
+      </section>
+
+      <section class="desktop-panel">
+        <header>
+          <h2>Live Clinical Logic</h2>
+          <span class="case-chip">Prototype</span>
+        </header>
+        <div class="body">
+          <div class="logic-grid">
+            <div class="logic-tile">
+              <span>Referral level</span>
+              <strong id="logic-referral">Urgent</strong>
+              <p id="logic-referral-detail">Triggered by high-risk features.</p>
+            </div>
+            <div class="logic-tile">
+              <span>TBSA estimate</span>
+              <strong id="logic-tbsa">0%</strong>
+              <p>Partial/full thickness only; superficial erythema excluded.</p>
+            </div>
+            <div class="logic-tile">
+              <span>AI boundary</span>
+              <strong>Assistive</strong>
+              <p>No autonomous burn depth diagnosis in MVP v0.1.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="desktop-panel">
+        <header>
+          <h2>Design Intent</h2>
+        </header>
+        <div class="body">
+          <p class="desktop-note">This prototype is deliberately workflow-first: rural clinicians get structured intake, guided documentation, TBSA support, referral triggers, management reminders, and a clean consult note. Image AI can plug into this flow after clinical validation rather than carrying the first version.</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    const steps = [
+      { title: "Start case", detail: "Patient, site, time, and pathway basics." },
+      { title: "Mechanism", detail: "Flame, scald, chemical, electrical, and trauma risks." },
+      { title: "Photos", detail: "Guided documentation for consultation and later AI." },
+      { title: "TBSA", detail: "Auto adult/pediatric body map and counted area." },
+      { title: "Risk check", detail: "Airway, circumferential, pain, and safety flags." },
+      { title: "Depth", detail: "Structured clinical features with uncertainty." },
+      { title: "Referral", detail: "Rule-based consultation and transfer explanation." },
+      { title: "Management", detail: "Rural ED basics and timed reminders." },
+      { title: "Consult", detail: "Generated SBAR packet for the burn center." }
+    ];
+
+    const photoSteps = [
+      ["Overview", "Full region view with surrounding anatomy."],
+      ["Close-up", "Wound texture, color, and borders."],
+      ["Oblique", "Contour and circumferential risk."],
+      ["Scale", "Ruler or standardized scale marker in frame."],
+      ["Reassessment", "Optional serial photo after care."]
+    ];
+
+    const regionData = {
+      head: { label: "Head / neck", base: 9, percent: 0 },
+      torso: { label: "Torso", base: 36, percent: 0 },
+      leftArm: { label: "Left arm", base: 9, percent: 2 },
+      rightArm: { label: "Right arm", base: 9, percent: 0 },
+      leftLeg: { label: "Left leg", base: 18, percent: 0 },
+      rightLeg: { label: "Right leg", base: 18, percent: 0 },
+      perineum: { label: "Perineum", base: 1, percent: 0 }
+    };
+
+    const locationPoints = [
+      { match: /sudbury/i, lat: 46.4917, lon: -80.9930 },
+      { match: /toronto/i, lat: 43.6532, lon: -79.3832 },
+      { match: /ottawa/i, lat: 45.4215, lon: -75.6972 },
+      { match: /hamilton/i, lat: 43.2557, lon: -79.8711 },
+      { match: /london/i, lat: 42.9849, lon: -81.2453 },
+      { match: /kingston/i, lat: 44.2312, lon: -76.4860 },
+      { match: /thunder bay/i, lat: 48.3809, lon: -89.2477 },
+      { match: /windsor/i, lat: 42.3149, lon: -83.0364 },
+      { match: /sault/i, lat: 46.5219, lon: -84.3461 },
+      { match: /buffalo/i, lat: 42.8864, lon: -78.8784 },
+      { match: /syracuse/i, lat: 43.0481, lon: -76.1474 },
+      { match: /rochester/i, lat: 43.1566, lon: -77.6088 }
+    ];
+
+    const burnCenters = [
+      { name: "Ross Tilley Burn Centre, Sunnybrook Health Sciences Centre", city: "Toronto, ON", type: "Adult burn center", lat: 43.7229, lon: -79.3758 },
+      { name: "The Hospital for Sick Children", city: "Toronto, ON", type: "Pediatric burn care", lat: 43.6575, lon: -79.3867 },
+      { name: "Hamilton General Hospital", city: "Hamilton, ON", type: "Regional trauma/burn-capable center", lat: 43.2614, lon: -79.8545 },
+      { name: "London Health Sciences Centre - Victoria Hospital", city: "London, ON", type: "Regional burn-capable center", lat: 42.9607, lon: -81.2250 },
+      { name: "Upstate University Hospital Clark Burn Center", city: "Syracuse, NY", type: "Regional burn center", lat: 43.0414, lon: -76.1392 },
+      { name: "ECMC Regional Burn Treatment Center", city: "Buffalo, NY", type: "Regional burn center", lat: 42.9258, lon: -78.8310 }
+    ];
+
+    const state = {
+      screen: 0,
+      mechanism: "flame",
+      tbsaMethod: "rule_of_nines",
+      acceptedPhotos: new Set(["Overview", "Close-up"]),
+      specialistResponseAdded: false,
+      depthRegion: "torso",
+      depthByRegion: {},
+      managementDone: new Set()
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    function init() {
+      renderProgress();
+      renderFlow();
+      renderPhotos();
+      renderRegions();
+      wireEvents();
+      updateAll();
+    }
+
+    function renderProgress() {
+      const progress = $("#progress");
+      progress.innerHTML = "";
+      steps.forEach((step, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.title = step.title;
+        button.addEventListener("click", () => goTo(index));
+        progress.appendChild(button);
+      });
+    }
+
+    function renderFlow() {
+      const flow = $("#flow-list");
+      flow.innerHTML = "";
+      steps.forEach((step, index) => {
+        const item = document.createElement("div");
+        item.className = "flow-item";
+        item.innerHTML = `
+          <button type="button" aria-label="Open ${step.title}">${index + 1}</button>
+          <div><strong>${step.title}</strong><span>${step.detail}</span></div>
+        `;
+        item.querySelector("button").addEventListener("click", () => goTo(index));
+        flow.appendChild(item);
+      });
+    }
+
+    function renderPhotos() {
+      const grid = $("#photo-grid");
+      grid.innerHTML = "";
+      photoSteps.forEach(([name, detail]) => {
+        const row = document.createElement("div");
+        row.className = "photo-slot";
+        row.innerHTML = `
+          <div class="photo-preview ${state.acceptedPhotos.has(name) ? "accepted" : ""}" aria-hidden="true"></div>
+          <div><h3>${name}</h3><p>${detail}</p></div>
+          <button class="icon-button" type="button" title="${state.acceptedPhotos.has(name) ? "Retake" : "Accept"}">${state.acceptedPhotos.has(name) ? "-" : "+"}</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => {
+          if (state.acceptedPhotos.has(name)) state.acceptedPhotos.delete(name);
+          else state.acceptedPhotos.add(name);
+          renderPhotos();
+          updateAll();
+        });
+        grid.appendChild(row);
+      });
+    }
+
+    function renderRegions() {
+      const list = $("#region-list");
+      list.innerHTML = "";
+      Object.entries(regionData).forEach(([key, region]) => {
+        const base = currentRegionBase(key);
+        region.percent = Math.min(region.percent, base);
+        const row = document.createElement("div");
+        row.className = `region-row ${region.percent > 0 ? "active" : ""}`;
+        row.innerHTML = `
+          <div><strong>${region.label}</strong><span>${tbsaMethodName()} max ${base}% TBSA</span></div>
+          <output>${region.percent}%</output>
+          <input class="region-range" type="range" min="0" max="${base}" value="${Math.min(region.percent, base)}" data-region="${key}" aria-label="${region.label} percent affected">
+        `;
+        row.querySelector("input").addEventListener("input", (event) => {
+          region.percent = Number(event.target.value);
+          row.querySelector("output").textContent = `${region.percent}%`;
+          row.classList.toggle("active", region.percent > 0);
+          updateBodySelection();
+          updateAll();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function wireEvents() {
+      $$("[data-next]").forEach((button) => button.addEventListener("click", () => goTo(Math.min(steps.length - 1, state.screen + 1))));
+      $$("[data-prev]").forEach((button) => button.addEventListener("click", () => goTo(Math.max(0, state.screen - 1))));
+
+      $$("#mechanism-choices .choice").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.mechanism = button.dataset.mechanism;
+          $$("#mechanism-choices .choice").forEach((b) => b.classList.toggle("selected", b === button));
+          updateMechanismPanels();
+          updateAll();
+        });
+      });
+
+      $$("#body-figure .body-part").forEach((button) => {
+        button.addEventListener("click", () => {
+          const region = regionData[button.dataset.region];
+          const base = currentRegionBase(button.dataset.region);
+          region.percent = region.percent > 0 ? 0 : Math.min(base, Math.ceil(base / 2));
+          renderRegions();
+          updateBodySelection();
+          updateAll();
+        });
+      });
+
+      $$("input, select, textarea").forEach((input) => {
+        input.addEventListener("input", updateAll);
+        input.addEventListener("change", updateAll);
+      });
+
+      $("#depth-region").addEventListener("change", (event) => {
+        state.depthRegion = event.target.value;
+        loadDepthFieldsForRegion(state.depthRegion);
+        updateAll();
+      });
+
+      $("#save-depth").addEventListener("click", () => {
+        saveCurrentDepthRegion();
+        updateAll();
+      });
+
+      $("#copy-note").addEventListener("click", async () => {
+        const text = $("#consult-note").textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          $("#copy-note").textContent = "Copied";
+          setTimeout(() => $("#copy-note").textContent = "Copy summary", 1200);
+        } catch {
+          $("#copy-note").textContent = "Select note";
+          setTimeout(() => $("#copy-note").textContent = "Copy summary", 1200);
+        }
+      });
+
+      $("#reset-case").addEventListener("click", () => {
+        window.location.reload();
+      });
+
+      $("#specialist-response").addEventListener("click", () => {
+        state.specialistResponseAdded = !state.specialistResponseAdded;
+        updateAll();
+      });
+    }
+
+    function goTo(index) {
+      state.screen = index;
+      $$(".screen").forEach((screen) => screen.classList.toggle("active", Number(screen.dataset.screen) === index));
+      updateAll();
+      document.querySelector(".phone").scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+
+    function updateAll() {
+      updateAgeMode();
+      updateSexSpecificFields();
+      updateBodySelection();
+      updateMechanismPanels();
+      renderRegions();
+      renderDepthRegionOptions();
+      updateMechanismCallout();
+      updateDangerCallout();
+      updateTbsa();
+      updateDepth();
+      renderDepthSummary();
+      updateReferral();
+      renderManagementChecklist();
+      renderBurnCenterLocator();
+      updateManagement();
+      updateConsultNote();
+      updateNavigation();
+    }
+
+    function updateAgeMode() {
+      const age = Number($("#age").value || 0);
+      const weight = Number($("#weight").value || 0);
+      const pediatric = (age > 0 && age <= 14) || (weight > 0 && weight < 30);
+      $("#case-chip").textContent = pediatric ? "Pediatric case" : "Adult case";
+      state.tbsaMethod = pediatric ? "lund_browder" : "rule_of_nines";
+    }
+
+    function updateSexSpecificFields() {
+      const pregnancyRow = $("#pregnancy-comorbidity-row");
+      if (!pregnancyRow) return;
+      const male = selectedText("sex") === "male";
+      pregnancyRow.classList.toggle("hidden", male);
+      if (male) {
+        $("#comorbidity-pregnancy").checked = false;
+      }
+    }
+
+    function updateBodySelection() {
+      $$("#body-figure .body-part").forEach((part) => {
+        part.classList.toggle("selected", regionData[part.dataset.region].percent > 0);
+      });
+    }
+
+    function selectedText(id) {
+      const element = $(`#${id}`);
+      return element ? element.value : "";
+    }
+
+    function checked(id) {
+      const element = $(`#${id}`);
+      return Boolean(element && element.checked);
+    }
+
+    function updateMechanismPanels() {
+      $$("#mechanism-panels .mechanism-panel").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.dataset.panel !== state.mechanism);
+      });
+    }
+
+    function mechanismFlags() {
+      const flags = [];
+      if (state.mechanism === "flame") {
+        if (checked("flame-enclosed")) flags.push("enclosed-space fire");
+        if (checked("flame-smoke")) flags.push("smoke exposure");
+        if (checked("flame-explosion")) flags.push("explosion/flash or trauma");
+        if (checked("flame-clothing")) flags.push("clothing ignition/prolonged flame contact");
+      }
+      if (state.mechanism === "scald") {
+        if (checked("scald-immersion")) flags.push("immersion pattern");
+        if (checked("scald-nai")) flags.push("concern for non-accidental injury");
+        if (checked("scald-delayed")) flags.push("delayed cooling");
+      }
+      if (state.mechanism === "contact") {
+        if (checked("contact-prolonged")) flags.push("prolonged contact or impaired mobility");
+        if (checked("contact-workplace")) flags.push("workplace/machinery injury");
+        if (checked("contact-delayed")) flags.push("delayed cooling");
+      }
+      if (state.mechanism === "chemical") {
+        if (checked("chemical-present")) flags.push("chemical may still be present");
+        if (checked("chemical-eye")) flags.push("eye/face/mucosal exposure");
+        if (checked("chemical-decon")) flags.push("decontamination incomplete");
+      }
+      if (state.mechanism === "electrical") {
+        if (checked("high-voltage")) flags.push("high voltage or voltage unknown");
+        if (checked("electrical-loc")) flags.push("loss of consciousness/fall/trauma");
+        if (checked("electrical-chest")) flags.push("cardiac symptom or ECG concern");
+        if (checked("electrical-entry")) flags.push("entry/exit wounds suspected");
+      }
+      if (state.mechanism === "mixed") {
+        if (checked("mixed-trauma")) flags.push("associated trauma or explosion history");
+        if (checked("mixed-unknown")) flags.push("mechanism uncertain");
+        if (checked("mixed-unsafe-decon")) flags.push("chemical/electrical component not excluded");
+      }
+      return flags;
+    }
+
+    function isPediatricCase() {
+      const age = Number($("#age").value || 0);
+      const weight = Number($("#weight").value || 0);
+      return (age > 0 && age <= 14) || (weight > 0 && weight < 30);
+    }
+
+    function hasMajorComorbidity() {
+      return ["comorbidity-diabetes", "comorbidity-cardio", "comorbidity-immuno", "comorbidity-pregnancy"].some(checked);
+    }
+
+    function comorbiditySummary() {
+      return [
+        checked("comorbidity-diabetes") ? "diabetes/vascular or impaired healing risk" : "",
+        checked("comorbidity-cardio") ? "cardiac/pulmonary/renal/frailty concern" : "",
+        checked("comorbidity-immuno") ? "immunosuppression or infection-risk condition" : "",
+        checked("comorbidity-pregnancy") ? "pregnancy/pregnancy possible" : ""
+      ].filter(Boolean).join(", ") || "none documented";
+    }
+
+    function mappedHeadOrFace() {
+      return regionData.head.percent > 0;
+    }
+
+    function mappedGenitalOrPerineum() {
+      return regionData.perineum.percent > 0;
+    }
+
+    function criticalAreaLabels() {
+      return [
+        mappedHeadOrFace() ? "face/head/neck" : "",
+        checked("critical-hand") ? "hand" : "",
+        checked("critical-foot") ? "foot" : "",
+        mappedGenitalOrPerineum() ? "genitalia/perineum" : "",
+        checked("critical-joint") ? "major joint" : ""
+      ].filter(Boolean);
+    }
+
+    function hasPotentialInhalationSigns() {
+      return checked("singed-hair") || (state.mechanism === "flame" && (mappedHeadOrFace() || checked("flame-smoke") || checked("flame-enclosed")));
+    }
+
+    function hasSuspectedInhalationInjury() {
+      return ["airway", "hoarseness", "stridor", "oropharyngeal", "accessory", "hypoventilation", "soot", "dyspnea"].some(checked);
+    }
+
+    function hasCircumferentialConcern() {
+      return checked("circ-limb") || checked("circ-chest");
+    }
+
+    function hasAssociatedTrauma() {
+      return checked("flame-explosion") || checked("electrical-loc") || checked("mixed-trauma");
+    }
+
+    function hasCriticalAreaConcern() {
+      return criticalAreaLabels().length > 0;
+    }
+
+    function needsFormalFluidPrompt() {
+      const tbsa = countedTbsa();
+      return isPediatricCase() ? tbsa > 10 : tbsa > 15;
+    }
+
+    function needsIvOrFluidDiscussion() {
+      return countedTbsa() >= 10 || referralLevel(referralRuleHits()) !== "local_care_possible";
+    }
+
+    function hoursSinceBurnAtArrival() {
+      const burn = selectedText("burn-time");
+      const arrival = selectedText("arrival-time");
+      if (!burn || !arrival || !burn.includes(":") || !arrival.includes(":")) return 0;
+      const [burnH, burnM] = burn.split(":").map(Number);
+      const [arrivalH, arrivalM] = arrival.split(":").map(Number);
+      let diff = (arrivalH + arrivalM / 60) - (burnH + burnM / 60);
+      if (diff < 0) diff += 24;
+      return Math.max(0, Math.round(diff * 10) / 10);
+    }
+
+    function fluidPlan() {
+      const weight = Number($("#weight").value || 0);
+      const tbsa = countedTbsa();
+      if (!weight || !tbsa || !needsFormalFluidPrompt()) return null;
+      const age = Number($("#age").value || 0);
+      const electrical = state.mechanism === "electrical";
+      const childFormula = age > 0 && age < 13;
+      const coefficient = electrical ? 4 : childFormula ? 3 : 2;
+      const total24 = Math.round(coefficient * weight * tbsa);
+      const startingRate = Math.round(total24 / 16);
+      const maintenanceRate = childFormula && weight <= 30 ? maintenanceFluidRate(weight) : 0;
+      const urineTarget = weight < 30 ? Math.round(weight) : Math.round(weight * 0.5);
+      const urineTargetText = weight < 30
+        ? `${urineTarget} mL/hr (1 mL/kg/hr because weight is <30 kg)`
+        : `${urineTarget} mL/hr (0.5 mL/kg/hr because weight is >=30 kg)`;
+      return {
+        coefficient,
+        total24,
+        startingRate,
+        maintenanceRate,
+        urineTarget,
+        urineTargetText,
+        childFormula,
+        electrical
+      };
+    }
+
+    function maintenanceFluidRate(weight) {
+      const first10 = Math.min(weight, 10) * 4;
+      const second10 = Math.min(Math.max(weight - 10, 0), 10) * 2;
+      const rest = Math.max(weight - 20, 0);
+      return Math.round(first10 + second10 + rest);
+    }
+
+    function fluidPlanText() {
+      const plan = fluidPlan();
+      if (!plan) return "";
+      const maintenance = plan.maintenanceRate
+        ? ` Add D5LR maintenance at ${plan.maintenanceRate} mL/hr.`
+        : "";
+      const formulaType = plan.electrical
+        ? "Electrical injury formula"
+        : plan.childFormula
+          ? "Child formula (<13 years)"
+          : "Adult/teen formula";
+      return `${formulaType}: LR/Hartmann ${plan.coefficient} mL x ${$("#weight").value || "?"} kg x ${countedTbsa()}% TBSA = ${plan.total24} mL/24h; divide by 16 = starting LR rate ${plan.startingRate} mL/hr.${maintenance} Adjust hourly by urine output target ${plan.urineTargetText}; if below target, increase fluids by about 10%, and if above target, decrease by about 10% while reassessing perfusion and burn-center guidance.`;
+    }
+
+    function activeRegionKeys() {
+      const active = Object.entries(regionData).filter(([, region]) => region.percent > 0).map(([key]) => key);
+      return active.length ? active : ["torso"];
+    }
+
+    function renderDepthRegionOptions() {
+      const select = $("#depth-region");
+      const active = activeRegionKeys();
+      if (!active.includes(state.depthRegion)) state.depthRegion = active[0];
+      const nextHtml = active.map((key) => `<option value="${key}">${regionData[key].label}</option>`).join("");
+      if (select.innerHTML !== nextHtml) select.innerHTML = nextHtml;
+      select.value = state.depthRegion;
+    }
+
+    function currentDepthAssessment() {
+      return {
+        color: selectedText("color"),
+        surface: selectedText("surface"),
+        blanching: selectedText("blanching"),
+        pain: selectedText("pain-level"),
+        sensation: selectedText("sensation"),
+        blisters: selectedText("blisters")
+      };
+    }
+
+    function depthAssessmentsForLogic() {
+      const saved = Object.values(state.depthByRegion);
+      return saved.length ? saved : [currentDepthAssessment()];
+    }
+
+    function loadDepthFieldsForRegion(regionKey) {
+      const saved = state.depthByRegion[regionKey];
+      if (!saved) return;
+      $("#color").value = saved.color;
+      $("#surface").value = saved.surface;
+      $("#blanching").value = saved.blanching;
+      $("#pain-level").value = saved.pain;
+      $("#sensation").value = saved.sensation;
+      $("#blisters").value = saved.blisters;
+    }
+
+    function saveCurrentDepthRegion() {
+      state.depthByRegion[state.depthRegion] = currentDepthAssessment();
+    }
+
+    function depthScore(assessment) {
+      let score = 0;
+      if (["white", "brown/black", "mottled", "pale"].includes(assessment.color)) score += 1;
+      if (["dry", "leathery"].includes(assessment.surface)) score += 1;
+      if (["delayed", "absent"].includes(assessment.blanching)) score += 1;
+      if (["reduced", "absent"].includes(assessment.sensation)) score += 1;
+      if (assessment.pain === "absent") score += 1;
+      return score;
+    }
+
+    function classifyDepth(assessment) {
+      const fullThicknessPattern = assessment.surface === "leathery" || (
+        assessment.sensation === "absent" &&
+        (["white", "brown/black"].includes(assessment.color) || assessment.blanching === "absent")
+      );
+      if (fullThicknessPattern) return "full_thickness_concern";
+      const superficialPattern = assessment.color === "pink/red" &&
+        assessment.surface === "dry" &&
+        assessment.blanching === "brisk" &&
+        assessment.sensation === "intact" &&
+        assessment.blisters === "no";
+      if (superficialPattern) return "superficial";
+      const superficialPartialPattern = assessment.color === "pink/red" &&
+        assessment.surface === "moist" &&
+        assessment.blanching === "brisk" &&
+        assessment.sensation === "intact" &&
+        assessment.blisters === "yes";
+      if (superficialPartialPattern) return "superficial_partial";
+      if (depthScore(assessment) >= 2) return "potentially_deep";
+      return "indeterminate_partial";
+    }
+
+    function highestDepthCategory() {
+      const categories = depthAssessmentsForLogic().map(classifyDepth);
+      if (categories.includes("full_thickness_concern")) return "full_thickness_concern";
+      if (categories.includes("potentially_deep")) return "potentially_deep";
+      if (categories.includes("indeterminate_partial")) return "indeterminate_partial";
+      if (categories.includes("superficial_partial")) return "superficial_partial";
+      return "superficial";
+    }
+
+    function isSuperficialOnly() {
+      const assessments = depthAssessmentsForLogic();
+      return assessments.length > 0 && assessments.every((assessment) => classifyDepth(assessment) === "superficial");
+    }
+
+    function countedTbsa() {
+      return isSuperficialOnly() ? 0 : calculateTbsa();
+    }
+
+    function tbsaMethodName() {
+      if (state.tbsaMethod === "lund_browder") return "Peds map";
+      return "Rule of Nines";
+    }
+
+    function pediatricTbsaBases() {
+      const age = Number($("#age").value || 0);
+      if (age > 14) return { head: 9, torso: 36, leftArm: 9, rightArm: 9, leftLeg: 18, rightLeg: 18, perineum: 1 };
+      if (age > 0 && age < 1) return { head: 21, torso: 31, leftArm: 10, rightArm: 10, leftLeg: 13.5, rightLeg: 13.5, perineum: 1 };
+      if (age <= 4) return { head: 19, torso: 31, leftArm: 9.5, rightArm: 9.5, leftLeg: 15, rightLeg: 15, perineum: 1 };
+      if (age <= 9) return { head: 15, torso: 31, leftArm: 9.5, rightArm: 9.5, leftLeg: 17, rightLeg: 17, perineum: 1 };
+      return { head: 13, torso: 31, leftArm: 9.5, rightArm: 9.5, leftLeg: 18, rightLeg: 18, perineum: 1 };
+    }
+
+    function currentRegionBase(key) {
+      if (state.tbsaMethod === "lund_browder") return pediatricTbsaBases()[key] ?? regionData[key].base;
+      return regionData[key].base;
+    }
+
+    function calculateTbsa() {
+      return Object.entries(regionData).reduce((sum, [key, r]) => sum + Math.min(r.percent, currentRegionBase(key)), 0);
+    }
+
+    function updateMechanismCallout() {
+      const flags = mechanismFlags();
+      const highRisk = state.mechanism === "chemical" || state.mechanism === "electrical" || flags.some((flag) => /smoke|enclosed|trauma|non-accidental|chemical|voltage|cardiac|entry|prolonged/i.test(flag));
+      const callout = $("#mechanism-callout");
+      callout.className = `callout ${highRisk ? "amber" : "green"}`;
+      callout.innerHTML = highRisk
+        ? `<strong>Mechanism-specific concern recorded</strong><p>${flags.length ? flags.join(", ") : "This mechanism should remain visible in referral logic and the consult packet."}</p>`
+        : "<strong>No mechanism-specific referral flag selected</strong><p>The follow-up questions are matched to the selected mechanism. Continue assessment and reassess if new history appears.</p>";
+    }
+
+    function updateDangerCallout() {
+      const derived = [];
+      if (isPediatricCase()) derived.push("pediatric pathway");
+      if (mappedHeadOrFace()) derived.push("head/face area mapped");
+      const critical = criticalAreaLabels().filter((label) => label !== "face/head/neck");
+      if (critical.length) derived.push(`critical area: ${critical.join(", ")}`);
+      const derivedCallout = $("#derived-risk-callout");
+      if (derivedCallout) {
+        derivedCallout.innerHTML = `<strong>Derived from prior screens</strong><p>${derived.length ? derived.join("; ") : "No pediatric or critical-location flag is currently derived from intake/mapping."}</p>`;
+      }
+
+      const dangerIds = ["airway", "hoarseness", "stridor", "oropharyngeal", "accessory", "hypoventilation", "singed-hair", "soot", "dyspnea", "circ-limb", "circ-chest", "pain", "nai"];
+      const count = dangerIds.filter(checked).length;
+      const urgent = ["airway", "hoarseness", "stridor", "oropharyngeal", "accessory", "hypoventilation", "soot", "dyspnea", "circ-chest", "nai"].some(checked);
+      const callout = $("#danger-callout");
+      callout.className = `callout ${urgent ? "red" : count > 0 ? "amber" : "green"}`;
+      const title = urgent ? "Urgent burn-center consultation signal" : count > 0 ? "Consultation likely needed" : "No immediate danger flags entered";
+      const body = urgent
+        ? "Airway, breathing, circumferential chest, or safety concerns should prompt early specialist contact while local stabilization continues. Consider experienced airway help early when signs are evolving."
+        : count > 0
+          ? "Selected danger features should be carried into the referral recommendation and consult packet."
+          : "Continue structured TBSA and depth assessment.";
+      callout.innerHTML = `<strong>${title}</strong><p>${body}</p>`;
+    }
+
+    function updateTbsa() {
+      const rawTbsa = calculateTbsa();
+      const tbsa = countedTbsa();
+      const superficial = Number($("#superficial").value || 0);
+      $("#superficial-label").textContent = `${superficial}%`;
+      $("#tbsa-value").textContent = `${rawTbsa}%`;
+      $("#logic-tbsa").textContent = isSuperficialOnly() ? `0% counted` : `${tbsa}%`;
+      $("#tbsa-method-label").textContent = state.tbsaMethod === "rule_of_nines" ? "Nines" : "Peds";
+      const confidence = state.acceptedPhotos.size >= 4 && tbsa > 0 ? "High" : state.acceptedPhotos.size >= 2 ? "Med" : "Low";
+      $("#tbsa-confidence-label").textContent = confidence;
+      const note = $("#tbsa-method-note");
+      if (state.tbsaMethod === "rule_of_nines") {
+        note.innerHTML = "<strong>Adult Rule of Nines</strong><p>Rapid adult estimate using fixed adult region weights: head 9%, torso 36%, each arm 9%, each leg 18%, perineum 1%.</p>";
+      } else if (state.tbsaMethod === "lund_browder") {
+        note.innerHTML = "<strong>Pediatric map</strong><p>Age-adjusted estimate: head percentage is higher and leg percentage is lower in younger children. This prototype uses simplified Lund-Browder-style weights.</p>";
+      }
+      const callout = $("#tbsa-callout");
+      const threshold = tbsa >= 10;
+      if (isSuperficialOnly()) {
+        callout.className = "callout green";
+        callout.innerHTML = `<strong>Mapped area is currently superficial-only</strong><p>${rawTbsa}% is mapped, but counted partial/full thickness TBSA is 0%. Superficial erythema should not drive fluids or burn-size referral thresholds.</p>`;
+      } else {
+        callout.className = `callout ${threshold ? "amber" : "blue"}`;
+        callout.innerHTML = threshold
+          ? "<strong>Referral threshold visible</strong><p>Counted partial/full thickness TBSA is at or above 10%, so burn-center consultation should be recommended.</p>"
+          : "<strong>Counted TBSA below 10%</strong><p>Location, depth, mechanism, pain, comorbidity, and pediatric status can still trigger consultation.</p>";
+      }
+    }
+
+    function depthConcernLevel() {
+      return Math.max(...depthAssessmentsForLogic().map(depthScore), 0);
+    }
+
+    function updateDepth() {
+      const score = depthConcernLevel();
+      const category = highestDepthCategory();
+      const callout = $("#depth-callout");
+      if (category === "full_thickness_concern") {
+        callout.className = "callout red";
+        callout.innerHTML = "<strong>At least one region has full-thickness concerning features</strong><p>Leathery surface or absent sensation with non-blanching/white/brown/black features should trigger immediate burn-center consultation consideration.</p>";
+      } else if (category === "potentially_deep" || score >= 2) {
+        callout.className = "callout amber";
+        callout.innerHTML = "<strong>Depth uncertain; specialist input may help</strong><p>Mixed features are present in the current or saved region entries. Reassessment and burn-center review are appropriate when referral triggers are present.</p>";
+      } else if (category === "superficial") {
+        callout.className = "callout green";
+        callout.innerHTML = "<strong>Features are most consistent with superficial burn</strong><p>Superficial erythema should not be counted toward TBSA, fluids, or burn-size referral thresholds.</p>";
+      } else {
+        callout.className = "callout green";
+        callout.innerHTML = "<strong>Features are more consistent with superficial partial thickness</strong><p>This is counted in TBSA; continue to consider location, mechanism, pain, and comorbidities.</p>";
+      }
+    }
+
+    function renderDepthSummary() {
+      const summary = $("#depth-summary");
+      const entries = Object.entries(state.depthByRegion);
+      if (!entries.length) {
+        summary.innerHTML = "<div class=\"hint\">No region-specific depth entries saved yet. Current fields still feed the live caution box.</div>";
+        return;
+      }
+      summary.innerHTML = entries.map(([key, assessment]) => `
+        <div class="depth-entry">
+          <strong>${regionData[key]?.label || key}: concern score ${depthScore(assessment)}/5</strong>
+          <span>${assessment.color}, ${assessment.surface}, blanching ${assessment.blanching}, pain ${assessment.pain}, sensation ${assessment.sensation}, blisters ${assessment.blisters}</span>
+        </div>
+      `).join("");
+    }
+
+    function referralRuleHits() {
+      const tbsa = countedTbsa();
+      const depthCategory = highestDepthCategory();
+      const hits = [];
+      const add = (level, reason, basis) => hits.push({ level, reason, basis });
+
+      if (tbsa >= 10) add("urgent_consult_transfer", "Partial/full thickness TBSA is 10% or greater.", "ABA thermal burn referral: partial thickness >=10% TBSA.");
+      if (depthCategory === "full_thickness_concern") add("urgent_consult_transfer", "Features are concerning for full-thickness burn.", "ABA: full-thickness burns need immediate consultation with consideration for transfer.");
+      else if (depthCategory === "potentially_deep") add("consult_followup", "Potentially deep burn features are present.", "ABA: all potentially deep burns of any size should receive burn-center consultation.");
+
+      if (hasCriticalAreaConcern() && (depthCategory === "potentially_deep" || depthCategory === "full_thickness_concern")) add("urgent_consult_transfer", `Deep or potentially deep burn involves ${criticalAreaLabels().join(", ")}.`, "ABA: deep partial/full thickness burns in critical areas need immediate consultation with consideration for transfer.");
+      else if (hasCriticalAreaConcern() && !isSuperficialOnly()) add("consult_followup", `Burn involves ${criticalAreaLabels().join(", ")}.`, "Critical areas may require specialized evaluation even when TBSA is small, but this is not treated as an airway/circulation danger by itself.");
+
+      if (hasSuspectedInhalationInjury()) add("urgent_consult_transfer", "Suspected inhalation injury.", "ABA inhalation referral: all suspected inhalation injuries need immediate consultation with transfer consideration.");
+      else if (hasPotentialInhalationSigns()) add("consult_followup", "Potential inhalation signs such as facial burn, singed hair, smoke exposure, or enclosed-space fire.", "ABA: potential inhalation signs should receive consultation.");
+
+      if (hasCircumferentialConcern()) add("urgent_consult_transfer", "Circumferential limb/chest burn concern.", "Referral guidance and early burn input are important because swelling can threaten ventilation or perfusion.");
+      if (checked("pain")) add("urgent_consult_transfer", "Poorly controlled pain.", "ABA thermal burn referral: poorly controlled pain is an immediate consultation/transfer consideration.");
+      if (hasMajorComorbidity() && !isSuperficialOnly()) add("urgent_consult_transfer", "Comorbidity may complicate burn management.", "ABA: patients with burns and other comorbidities need immediate consultation with transfer consideration.");
+      if (hasAssociatedTrauma()) add("urgent_consult_transfer", "Associated trauma or explosion/fall history.", "ABA: concomitant traumatic injuries are an immediate consultation/transfer consideration.");
+      if (isPediatricCase() && !isSuperficialOnly()) add("consult_followup", "Pediatric burn patient with counted burn injury.", "ABA: all pediatric burns may benefit from burn-center referral due to pain, dressing, rehab, caregiver needs, or non-accidental trauma.");
+      if (checked("nai") || (state.mechanism === "scald" && checked("scald-nai"))) add("urgent_consult_transfer", "Concern for non-accidental injury.", "ABA pediatric referral notes non-accidental trauma as a burn-center referral concern.");
+
+      if (state.mechanism === "chemical" || (state.mechanism === "mixed" && checked("mixed-unsafe-decon"))) add("urgent_consult_transfer", "Chemical injury concern.", "ABA chemical injury referral: all chemical injuries need immediate consultation with transfer consideration.");
+      if (state.mechanism === "electrical" && checked("high-voltage")) add("urgent_consult_transfer", "High-voltage or unknown-voltage electrical injury.", "ABA electrical referral: high-voltage electrical injuries need immediate consultation with transfer consideration.");
+      else if (state.mechanism === "electrical") add("consult_followup", "Low-voltage electrical injury still needs consultation/follow-up screening.", "ABA: low-voltage electrical injuries should receive consultation and consideration for follow-up.");
+
+      if (mechanismFlags().some((flag) => /prolonged contact|clothing ignition|immersion pattern/i.test(flag))) add("consult_followup", "Mechanism may indicate deeper or non-uniform injury.", "Mechanism and evolving depth should lower the threshold for reassessment or burn-center input.");
+
+      const seen = new Set();
+      return hits.filter((hit) => {
+        const key = `${hit.level}:${hit.reason}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function referralTriggers() {
+      return referralRuleHits().map((hit) => hit.reason);
+    }
+
+    function referralLevel(hits = referralRuleHits()) {
+      if (hits.some((hit) => hit.level === "urgent_consult_transfer")) return "urgent_consult_transfer";
+      if (hits.some((hit) => hit.level === "consult_followup")) return "consult_followup";
+      return "local_care_possible";
+    }
+
+    function updateReferral() {
+      const hits = referralRuleHits();
+      const triggers = hits.map((hit) => hit.reason);
+      const level = referralLevel(hits);
+      const callout = $("#referral-callout");
+      const titles = {
+        urgent_consult_transfer: "Immediate burn-center consultation recommended",
+        consult_followup: "Burn-center consultation / follow-up recommended",
+        local_care_possible: "Local care may be reasonable with clinician judgment"
+      };
+      const classes = {
+        urgent_consult_transfer: "red",
+        consult_followup: "amber",
+        local_care_possible: "green"
+      };
+      callout.className = `callout ${classes[level]}`;
+      callout.innerHTML = `<strong>${titles[level]}</strong><p>${triggers.length ? "Guideline-linked reasons are listed below for clinician review. This remains decision support, not a transfer order." : "No MVP referral trigger is currently active."}</p>`;
+      const list = $("#referral-list");
+      list.innerHTML = "";
+      if (hits.length === 0) {
+        list.innerHTML = "<div class=\"hint\">No trigger selected. This prototype still expects clinician judgment and local policy.</div>";
+      } else {
+        hits.forEach((hit) => {
+          const div = document.createElement("div");
+          div.className = `trigger ${hit.level === "consult_followup" ? "consult" : ""}`;
+          div.innerHTML = `<div><strong>${hit.level === "urgent_consult_transfer" ? "Immediate consult / consider transfer" : "Consultation / follow-up"}</strong><br>${hit.reason}<br><em>${hit.basis}</em></div>`;
+          list.appendChild(div);
+        });
+      }
+      $("#logic-referral").textContent = level === "urgent_consult_transfer" ? "Urgent" : level === "consult_followup" ? "Consult" : "Local";
+      $("#logic-referral-detail").textContent = triggers[0] || "No active referral trigger.";
+    }
+
+    function updateManagement() {
+      const items = managementChecklistItems();
+      const missing = items.filter((item) => item.required && !state.managementDone.has(item.id));
+
+      const callout = $("#management-callout");
+      callout.className = `callout ${missing.length ? "amber" : "green"}`;
+      callout.innerHTML = missing.length
+        ? `<strong>${missing.length} management reminder${missing.length === 1 ? "" : "s"}</strong><p>${missing.map((item) => item.label).join(" ")}</p>`
+        : "<strong>Current guideline-linked actions documented</strong><p>The consult packet will include completed care steps and remaining concerns.</p>";
+    }
+
+    function managementChecklistItems() {
+      const hits = referralRuleHits();
+      const level = referralLevel(hits);
+      const superficialOnly = isSuperficialOnly();
+      const items = [];
+      const add = (item) => items.push(item);
+
+      if (hasPotentialInhalationSigns() || hasSuspectedInhalationInjury()) {
+        add({ id: "oxygen", label: "Airway/breathing: oxygen and inhalation pathway considered", detail: "Triggered by smoke, enclosed-space fire, mapped head/face burn, singed hair, soot, dyspnea, or voice/airway concern.", required: true });
+      }
+      if (hasSuspectedInhalationInjury()) {
+        add({ id: "airway-plan", label: "Airway escalation plan documented", detail: "Hoarseness, stridor, respiratory distress, soot, or oropharyngeal edema should prompt experienced airway help and early burn-center contact.", required: true });
+      }
+
+      add({ id: "stop-burning", label: "Stop burning process / remove from source", detail: "First aid priority before wound care.", required: true });
+
+      if (state.mechanism === "chemical" || (state.mechanism === "mixed" && checked("mixed-unsafe-decon"))) {
+        add({ id: "chemical-decon", label: "Chemical decontamination / irrigation plan documented", detail: "Remove contaminated clothing and continue local decontamination per substance and site policy.", required: true });
+      }
+
+      add({ id: "remove-items", label: "Remove clothing, jewelry, and constricting items", detail: "Remove wet/contaminated clothing and constricting items early; do not pull away material firmly stuck to the wound.", required: true });
+
+      if (hasCircumferentialConcern()) {
+        add({ id: "circ-checks", label: "Circulation/ventilation checks for circumferential burn", detail: "Document pulses, perfusion, sensation, chest excursion, respiratory mechanics, and escalation concerns.", required: true });
+      }
+      if (state.mechanism === "electrical" || (state.mechanism === "mixed" && checked("mixed-unsafe-decon"))) {
+        add({ id: "electrical-ecg", label: "ECG/cardiac monitoring considered", detail: "Electrical injuries need screening for delayed symptoms, cardiac symptoms, and ECG abnormalities.", required: true });
+      }
+
+      if (!superficialOnly && level === "urgent_consult_transfer") {
+        add({ id: "iv-access", label: "IV access for medications/transfer readiness", detail: "Use local protocol. Formal burn resuscitation fluids are calculated only when TBSA threshold is met.", required: true });
+      }
+      if (!superficialOnly && needsFormalFluidPrompt()) {
+        add({ id: "fluids", label: "Start formula-based LR/Hartmann burn resuscitation", detail: fluidPlanText(), required: true });
+        add({ id: "urine", label: "Urine output target/tracking documented", detail: `Target for this patient: ${fluidPlan()?.urineTargetText || "calculate from weight"}. Adjust the fluid rate hourly to physiologic response and burn-center guidance.`, required: true });
+      }
+
+      add({ id: "analgesia", label: "Pain control documented and reassessed", detail: "Prioritize analgesia before wound cleaning/dressing; poorly controlled pain changes referral urgency.", required: true });
+
+      if (["flame", "scald", "contact"].includes(state.mechanism) && hoursSinceBurnAtArrival() <= 3) {
+        add({ id: "cooling", label: "Cool thermal burn for 20 minutes if not already done", detail: "Most useful within 3 hours of injury; avoid hypothermia, especially in children.", required: true });
+      }
+
+      if (!superficialOnly) {
+        add({ id: "clean-wound", label: "Clean wound and manage blisters if practical", detail: "Gently wash with soap/water or saline. Consider deroofing large painful blisters, blisters over joints/creases, or spontaneously drained blisters.", required: true });
+        add({ id: "covered", label: "Dress wound without circumferential tight wrapping", detail: "Use clean/sterile nonadherent or moist dressing options available locally; dress digits individually and avoid tight wraps.", required: true });
+        if (criticalAreaLabels().some((label) => ["hand", "foot", "major joint"].includes(label)) || regionData.leftArm.percent || regionData.rightArm.percent || regionData.leftLeg.percent || regionData.rightLeg.percent) {
+          add({ id: "elevate", label: "Elevate involved extremity when possible", detail: "Helps reduce edema and supports mobility/function.", required: true });
+        }
+        add({ id: "tetanus", label: "Tetanus status addressed", detail: "Relevant for more than superficial/first-degree burns; follow local prophylaxis guidance.", required: true });
+      }
+
+      if (isPediatricCase() || checked("nai") || (state.mechanism === "scald" && checked("scald-nai"))) {
+        add({ id: "peds-safeguarding", label: "Pediatric/safeguarding needs considered", detail: "Pain, dressing changes, caregiver needs, rehab, and non-accidental trauma concerns.", required: true });
+      }
+      if (hasAssociatedTrauma()) {
+        add({ id: "trauma", label: "Associated trauma pathway considered", detail: "Do not let burn findings distract from trauma priorities.", required: true });
+      }
+      if (level === "urgent_consult_transfer") {
+        add({ id: "transfer-ready", label: "Burn-center call / transfer preparation documented", detail: "Package photos, counted TBSA, depth features, vitals, treatments, and transport constraints.", required: true });
+      }
+
+      const seen = new Set();
+      return items.filter((item) => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      });
+    }
+
+    function renderManagementChecklist() {
+      const list = $("#tracker-list");
+      const guidance = $("#management-guidance");
+      const items = managementChecklistItems();
+      const level = referralLevel(referralRuleHits());
+      guidance.innerHTML = `
+        <div class="callout ${level === "urgent_consult_transfer" ? "red" : level === "consult_followup" ? "amber" : "green"}">
+          <strong>${level === "urgent_consult_transfer" ? "Guideline-linked priorities are active" : level === "consult_followup" ? "Consultation-sensitive care items are active" : "Core initial care pathway"}</strong>
+          <p>Ordered by primary survey priorities first, then burn-specific care. Items are generated from mechanism, inhalation risk, TBSA, depth, pediatric status, comorbidity, and referral level.</p>
+        </div>
+      `;
+      list.innerHTML = "";
+      items.forEach((item) => {
+        const label = document.createElement("label");
+        label.className = "check-row";
+        label.innerHTML = `
+          <input type="checkbox" ${state.managementDone.has(item.id) ? "checked" : ""}>
+          <span>${item.label}${item.required ? "" : " (if applicable)"}<em>${item.detail}</em></span>
+        `;
+        label.querySelector("input").addEventListener("change", (event) => {
+          if (event.target.checked) state.managementDone.add(item.id);
+          else state.managementDone.delete(item.id);
+          updateAll();
+        });
+        list.appendChild(label);
+      });
+    }
+
+    function geocodeSiteLocation() {
+      const query = `${selectedText("site-location")} ${selectedText("site")}`.trim();
+      return locationPoints.find((point) => point.match.test(query)) || null;
+    }
+
+    function distanceKm(a, b) {
+      const radius = 6371;
+      const toRad = (value) => value * Math.PI / 180;
+      const dLat = toRad(b.lat - a.lat);
+      const dLon = toRad(b.lon - a.lon);
+      const lat1 = toRad(a.lat);
+      const lat2 = toRad(b.lat);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+      return Math.round(radius * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)));
+    }
+
+    function renderBurnCenterLocator() {
+      const list = $("#burn-center-list");
+      if (!list) return;
+      const origin = geocodeSiteLocation();
+      const locationText = selectedText("site-location") || selectedText("site") || "current site";
+      const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(`burn center near ${locationText}`)}`;
+      if (!origin) {
+        list.innerHTML = `
+          <div class="center-card">
+            <strong>Enter a recognizable city/region for demo lookup</strong>
+            <span>Current entry: ${locationText || "blank"}. Try Sudbury, Toronto, Hamilton, Ottawa, London, Buffalo, Syracuse, or Rochester.</span>
+            <a href="${mapsUrl}" target="_blank" rel="noopener">Open map search</a>
+          </div>
+        `;
+        return;
+      }
+      const ranked = burnCenters
+        .map((center) => ({ ...center, km: distanceKm(origin, center) }))
+        .sort((a, b) => a.km - b.km)
+        .slice(0, 3);
+      list.innerHTML = ranked.map((center) => {
+        const centerMap = `https://www.google.com/maps/search/${encodeURIComponent(`${center.name} ${center.city}`)}`;
+        return `
+          <div class="center-card">
+            <strong>${center.name}</strong>
+            <span>${center.city} - ${center.type}</span>
+            <span>Approx. ${center.km} km from ${locationText}</span>
+            <a href="${centerMap}" target="_blank" rel="noopener">Open map</a>
+          </div>
+        `;
+      }).join("") + `
+        <div class="center-card">
+          <strong>Verify before transfer</strong>
+          <span>Use local transfer protocols and the burn-center directory; this prototype directory is intentionally limited.</span>
+          <a href="${mapsUrl}" target="_blank" rel="noopener">Search more centers near ${locationText}</a>
+        </div>
+      `;
+    }
+
+    function updateNavigation() {
+      $$("#progress button").forEach((button, index) => {
+        button.classList.toggle("active", index === state.screen);
+        button.classList.toggle("done", index < state.screen);
+      });
+      $$("#flow-list .flow-item").forEach((item, index) => {
+        item.classList.toggle("active", index === state.screen);
+      });
+      $("#desktop-step").textContent = `Step ${state.screen + 1}`;
+    }
+
+    function managementDone() {
+      const currentItems = managementChecklistItems();
+      return currentItems
+        .filter((item) => state.managementDone.has(item.id))
+        .map((item) => item.label)
+        .join(", ") || "None documented";
+    }
+
+    function vitalSummary() {
+      return [
+        selectedText("hr") ? `HR ${selectedText("hr")}` : "",
+        selectedText("sbp") ? `SBP ${selectedText("sbp")}` : "",
+        selectedText("rr") ? `RR ${selectedText("rr")}` : "",
+        selectedText("spo2") ? `SpO2 ${selectedText("spo2")}%` : "",
+        selectedText("temp") ? `Temp ${selectedText("temp")} C` : "",
+        selectedText("gcs") ? `GCS/AVPU ${selectedText("gcs")}` : ""
+      ].filter(Boolean).join(", ") || "not entered";
+    }
+
+    function airwaySummary() {
+      return [
+        hasPotentialInhalationSigns() ? "potential inhalation exposure/signs present" : "",
+        hasSuspectedInhalationInjury() ? "suspected inhalation injury/airway threat features present" : "",
+        checked("singed-hair") ? "singed facial/nasal hair" : "",
+        checked("soot") ? "soot in mouth/nose" : "",
+        checked("hoarseness") ? "hoarseness/voice change" : "",
+        checked("stridor") ? "stridor" : "",
+        checked("oropharyngeal") ? "oropharyngeal edema/blistering/burns" : "",
+        checked("accessory") ? "respiratory distress/accessory muscle use" : "",
+        checked("hypoventilation") ? "hypoventilation or deteriorating mental status" : ""
+      ].filter(Boolean).join("; ") || "no airway red flags entered";
+    }
+
+    function mechanismSummary() {
+      const flags = mechanismFlags();
+      return `${state.mechanism}${flags.length ? `; ${flags.join("; ")}` : ""}`;
+    }
+
+    function depthSummaryForConsult() {
+      const entries = Object.entries(state.depthByRegion);
+      if (!entries.length) {
+        const current = currentDepthAssessment();
+        return `Current unsaved ${regionData[state.depthRegion]?.label || "region"} entry: color ${current.color}; surface ${current.surface}; blanching ${current.blanching}; sensation ${current.sensation}; pain ${current.pain}; blisters ${current.blisters}.`;
+      }
+      return entries.map(([key, assessment]) => {
+        return `${regionData[key]?.label || key}: color ${assessment.color}; surface ${assessment.surface}; blanching ${assessment.blanching}; sensation ${assessment.sensation}; pain ${assessment.pain}; blisters ${assessment.blisters}.`;
+      }).join("\n");
+    }
+
+    function updateConsultNote() {
+      const rawTbsa = calculateTbsa();
+      const tbsa = countedTbsa();
+      const hits = referralRuleHits();
+      const triggers = hits.map((hit) => hit.reason);
+      const level = referralLevel(hits);
+      const levelText = level === "urgent_consult_transfer"
+        ? "Immediate burn-center consultation recommended"
+        : level === "consult_followup"
+          ? "Burn-center consultation/follow-up recommended"
+          : "Local care may be reasonable if clinician agrees";
+
+      const age = $("#age").value || "unknown";
+      const weight = $("#weight").value || "unknown";
+      const sex = $("#sex").value;
+      const consultQuestion = level === "urgent_consult_transfer"
+        ? "Request immediate burn-center consultation regarding transfer, airway/resuscitation needs, wound care, and transport priority."
+        : level === "consult_followup"
+          ? "Request burn-center advice regarding follow-up timing, dressing plan, and whether transfer is needed."
+          : "No guideline trigger active in prototype; document local plan and arrange reassessment if managed locally.";
+      const note = `BURNBRIDGE RURAL BURN CONSULT NOTE
+
+PATIENT / SOURCE
+Patient ID: ${selectedText("patient-id") || "not entered"}
+Age/Sex/Weight: ${age} years / ${sex} / ${weight} kg
+Referring site: ${$("#site").value || "rural site"} (${selectedText("site-location") || "location not entered"})
+Burn center ETA estimate: ${$("#burn-center-time").value}
+
+HISTORY OF PRESENTING ILLNESS
+Mechanism: ${mechanismSummary()}.
+Time of burn: ${$("#burn-time").value || "unknown"}; arrival: ${$("#arrival-time").value || "unknown"}.
+Pediatric pathway: ${isPediatricCase() ? "yes" : "no"}.
+Comorbidity flags: ${comorbiditySummary()}.
+Local context: ${$("#override").value || "none entered"}.
+
+EXAM / INVESTIGATIONS
+Vitals: ${vitalSummary()}.
+Airway/inhalation assessment: ${airwaySummary()}.
+Circumferential concern: ${hasCircumferentialConcern() ? "yes" : "no"}.
+Critical locations: ${criticalAreaLabels().join(", ") || "none mapped/selected"}.
+Photos accepted: ${Array.from(state.acceptedPhotos).join(", ") || "none"}.
+
+BURN ASSESSMENT
+Mapped TBSA method: ${tbsaMethodName()}.
+Counted partial/full thickness TBSA: ${tbsa}%${rawTbsa !== tbsa ? ` (raw mapped area ${rawTbsa}%; superficial-only area not counted)` : ""}.
+Superficial erythema excluded: ${$("#superficial").value || 0}%.
+Depth features by region:
+${depthSummaryForConsult()}
+
+MANAGEMENT TO DATE
+Completed checklist items: ${managementDone()}.
+${fluidPlan() ? `Calculated fluid starting point: ${fluidPlanText()}` : "Formal burn resuscitation calculator not triggered by current counted TBSA/age/mechanism."}
+
+ASSESSMENT
+App-supported referral category: ${levelText}.
+Referral rationale:
+${hits.map((hit) => `- ${hit.level === "urgent_consult_transfer" ? "Immediate consult/consider transfer" : "Consult/follow-up"}: ${hit.reason}`).join("\n") || "- No MVP referral trigger active; clinician judgment required."}
+
+PLAN / REQUEST
+${consultQuestion}
+${$("#consult-addendum").value ? `\nAdditional consult text:\n${$("#consult-addendum").value}` : ""}
+${state.specialistResponseAdded ? "\nSPECIALIST RESPONSE\nBurn center contacted. Awaiting formal plan; continue local stabilization and reassessment." : ""}`;
+      $("#consult-note").textContent = note;
+    }
+
+    init();
+  </script>
+</body>
+</html>
